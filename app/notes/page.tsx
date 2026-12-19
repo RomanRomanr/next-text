@@ -7,13 +7,31 @@ import { ResponceNoteItem} from '@/lib/types';
 
 const Notes = () => {
   const [notes, setNotes] = useState<ResponceNoteItem[]>([]);
-  const [click, setClick] = useState<boolean>(false)
+  const [click, setClick] = useState<boolean>(false);
+  const [loading, setloading] = useState<boolean>(false);
+  const [error, setError] = useState<boolean>(false);
   useEffect(() => {
     if (click === false) return
-    const fetchNotes = async () =>{
-      const res = await getNotes();
+    
+    
+      
+      const fetchNotes = async () => {
+        try {
+          setError(false)
+      setloading(true)
+        const res = await getNotes();
+    
       setNotes(res.notes)
+      }
+      catch {
+      setError(true)
+        }
+        finally {
+      setloading(false)
     }
+    }
+    
+    
     fetchNotes()
   }, [click])
   
@@ -22,6 +40,7 @@ const Notes = () => {
     
   }
   const hideNotes = () => {
+    setError(false)
     setClick(false)
     setNotes([])
   }
@@ -45,14 +64,14 @@ const Notes = () => {
           Hide Notes
         </button>
       </div>
-      <ul className={css.list}>
+      { loading? <p>Loading...</p> : error? <p>Error</p> : <ul className={css.list}>
         {notes.map(note => (
           <li key={note.id} className={css.item}>
             <h2 className={css.title}>{note.title}</h2>
             <p className={css.content}>{note.content}</p>
           </li>
         ))}
-      </ul>
+      </ul>}
     </div>
   );
 };
